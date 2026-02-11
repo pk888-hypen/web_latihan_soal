@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi CPNS - Paket 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn:hover { background-color: #f3f4f6; }
+        .correct { background-color: #10b981 !important; color: white; }
+        .incorrect { background-color: #ef4444 !important; color: white; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg p-6">
+        <h1 class="text-2xl font-bold text-center text-blue-600 mb-6">Simulasi TWK Paket 2</h1>
+        
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+            <div id="progress" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <div id="quiz-container">
+            <div id="question-box" class="mb-6">
+                <p id="question-text" class="text-lg text-gray-800 leading-relaxed"></p>
+            </div>
+
+            <div id="options" class="space-y-3">
+                </div>
+
+            <div id="feedback" class="mt-6 p-4 rounded-lg hidden">
+                <p id="feedback-text" class="font-semibold mb-2"></p>
+                <p id="analysis-text" class="text-sm text-gray-600 italic leading-relaxed"></p>
+                <button onclick="nextQuestion()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Soal Selanjutnya</button>
+            </div>
+        </div>
+
+        <div id="result-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-4 text-green-600">Selesai!</h2>
+            <p class="text-xl mb-6">Skor Akhir Anda: <span id="final-score" class="font-bold">0</span> / 150</p>
+            <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700">Ulangi Latihan</button>
+        </div>
+    </div>
+
+    <script>
+        // Data soal dari sumber (Hanya contoh 3 soal pertama, sisanya bisa ditambahkan)
+        const questions = [
+            {
+                q: "Langkah kebijakan apa yang paling tepat Anda ambil demi menjunjung nasionalisme secara rasional dalam pengadaan barang?",
+                options: ["Memilih produk impor karena hemat", "Mewajibkan vendor lokal turun harga", "Memilih vendor lokal dengan catatan perbaikan kualitas", "Membatalkan tender", "Mengutamakan produk impor jangka pendek"],
+                ans: 2,
+                analysis: "Nasionalisme ekonomi berarti berpihak pada keberlangsungan industri dalam negeri dengan tetap melakukan pembinaan kualitas. [cite: 6, 9, 13]"
+            },
+            {
+                q: "Keputusan apa yang paling mencerminkan nilai kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam rapat desa?",
+                options: ["Voting terbuka", "Membagi dana 50:50 secara sepihak", "Menunda rapat dan membentuk tim kecil pengkaji prioritas", "Membatalkan usulan", "Meminta petunjuk camat"],
+                ans: 2,
+                analysis: "Sila ke-4 mengutamakan musyawarah mufakat dan hikmat kebijaksanaan melalui kajian urgensi, bukan sekadar voting. [cite: 17, 24]"
+            },
+            {
+                q: "Bagaimana pandangan Anda terhadap pembubaran paksa demonstrasi yang menghambat ambulans berdasarkan UUD 1945?",
+                options: ["Polisi melanggar HAM", "Mahasiswa benar demi rakyat", "Pembubaran dibenarkan karena hak dibatasi hak orang lain", "Fasilitasi jalan lain tanpa bubarkan aksi", "Keduanya salah"],
+                ans: 2,
+                analysis: "Pasal 28J ayat (2) UUD 1945 menegaskan pelaksanaan hak asasi wajib tunduk pada pembatasan ketertiban umum. [cite: 50, 53, 57]"
+            }
+            // Tambahkan soal 4-30 di sini dengan pola yang sama
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const quiz = questions[currentIdx];
+            document.getElementById("progress").style.width = ((currentIdx / questions.length) * 100) + "%";
+            document.getElementById("question-text").innerText = (currentIdx + 1) + ". " + quiz.q;
+            
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+            quiz.options.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.innerText = String.fromCharCode(65 + i) + ". " + opt;
+                btn.className = "option-btn w-full text-left p-4 border-2 border-gray-200 rounded-xl transition duration-200";
+                btn.onclick = () => checkAnswer(i);
+                optionsDiv.appendChild(btn);
+            });
+
+            document.getElementById("feedback").classList.add("hidden");
+            document.getElementById("options").classList.remove("pointer-events-none");
+        }
+
+        function checkAnswer(selectedIdx) {
+            const quiz = questions[currentIdx];
+            const btns = document.querySelectorAll(".option-btn");
+            document.getElementById("options").classList.add("pointer-events-none");
+
+            if (selectedIdx === quiz.ans) {
+                btns[selectedIdx].classList.add("correct");
+                score += 5;
+                document.getElementById("feedback-text").innerText = "✅ Benar! (+5 Poin)";
+                document.getElementById("feedback-text").className = "text-green-600 font-bold";
+            } else {
+                btns[selectedIdx].classList.add("incorrect");
+                btns[quiz.ans].classList.add("correct");
+                document.getElementById("feedback-text").innerText = "❌ Kurang Tepat";
+                document.getElementById("feedback-text").className = "text-red-600 font-bold";
+            }
+
+            document.getElementById("analysis-text").innerText = "Pembahasan: " + quiz.analysis;
+            document.getElementById("feedback").classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById("quiz-container").classList.add("hidden");
+            document.getElementById("result-container").classList.remove("hidden");
+            document.getElementById("final-score").innerText = score;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
